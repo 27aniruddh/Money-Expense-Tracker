@@ -16,7 +16,7 @@ Money Expenses Monitoring helps you record everyday spending, understand monthly
 See the current month's total, yearly spending, top category, daily average, and budget progress together. Select a month in the 12-month chart to inspect its remaining budget and category breakdown.
 
 <p align="center">
-  <img src="assets/Screenshot 2026-11-28 113249.png" alt="Dashboard cards and interactive monthly spending history" width="100%">
+  <img src="assets/Screenshot 2026-11-28 113537.png" alt="Dashboard cards and interactive monthly spending history" width="100%">
 </p>
 
 ### Category breakdown and expense ledger
@@ -24,7 +24,7 @@ See the current month's total, yearly spending, top category, daily average, and
 Compare categories in the interactive donut chart, then select a category to filter the ledger. Search descriptions, filter by category, payment mode, or date range, and sort entries to find a transaction quickly.
 
 <p align="center">
-  <img src="assets/Screenshot 2026-11-28 113537.png" alt="Monthly category chart, expense filters, and editable expense ledger" width="100%">
+  <img src="assets/Screenshot 2026-11-28 113249.png" alt="Monthly category chart, expense filters, and editable expense ledger" width="100%">
 </p>
 
 ## SQLite data storage
