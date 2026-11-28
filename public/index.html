@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="day">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Money Tracker — Daily &amp; Yearly Expense Ledger (₹)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="3" width="18" height="18" rx="4.5" stroke="currentColor" stroke-width="1.8" />
+            <path d="M8 8H16M8 11.5H15M10 8C12.2 8 13.5 9.2 13.5 11.2C13.5 13.2 12 14.3 9.5 14.3H8.5L14 18.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Money Tracker</h1>
+          <p class="brand-subtitle">Turn your spending habits into smart insights.</p>
+          <p class="brand-tagline">Every rupee accounted for.</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="today-pill" title="Spent today">
+          <span class="today-dot" aria-hidden="true"></span>
+          <span>Today:</span>
+          <strong id="headerTodayTotal" class="mono">₹0.00</strong>
+        </div>
+
+        <button
+          type="button"
+          id="themeToggleBtn"
+          class="btn btn-sm btn-ghost theme-toggle"
+          aria-label="Switch to night mode"
+          aria-pressed="false"
+          title="Switch between day and night mode"
+        >
+          <svg id="themeToggleMoonIcon" class="theme-toggle-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20.2 15.2A8.3 8.3 0 0 1 8.8 3.8 8.5 8.5 0 1 0 20.2 15.2Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <svg id="themeToggleSunIcon" class="theme-toggle-icon hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" />
+            <path d="M12 2V4M12 20V22M4.93 4.93L6.34 6.34M17.66 17.66L19.07 19.07M2 12H4M20 12H22M4.93 19.07L6.34 17.66M17.66 6.34L19.07 4.93" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          <span id="themeToggleLabel">Night mode</span>
+        </button>
+
+        <button type="button" id="openAddModalBtn" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+          <span>Add expense</span>
+          <kbd class="kbd-hint" title="Shortcut: N">N</kbd>
+        </button>
+      </div>
+    </header>
+
+    <!-- Dashboard Summary Cards -->
+    <section class="summary-grid" aria-label="Expense summary">
+      <article class="card summary-card summary-card-primary">
+        <div class="summary-card-head">
+          <span class="summary-label" id="currentMonthHeading">This month</span>
+          <span class="pill pill-sage" id="monthDeltaBadge">0 entries</span>
+        </div>
+        <div class="summary-figure-row">
+          <div class="summary-figure" id="currentMonthTotal">₹0.00</div>
+        </div>
+        <div class="budget-block">
+          <div class="budget-meta">
+            <span id="budgetStatusText">Monthly limit</span>
+            <button type="button" id="editBudgetBtn" class="link-btn">Edit limit</button>
+          </div>
+          <div class="budget-track" aria-hidden="true">
+            <div class="budget-fill" id="budgetFill" style="width: 0%"></div>
+          </div>
+          <form id="budgetInlineForm" class="budget-inline-form hidden">
+            <input
+              type="number"
+              id="budgetInput"
+              min="0"
+              step="500"
+              placeholder="Monthly limit (₹)"
+              aria-label="Monthly budget limit in rupees"
+            />
+            <button type="submit" class="btn btn-sm btn-primary">Save</button>
+            <button type="button" id="cancelBudgetBtn" class="btn btn-sm btn-ghost">Cancel</button>
+          </form>
+        </div>
+      </article>
+
+      <article class="card summary-card">
+        <div class="summary-card-head">
+          <span class="summary-label" id="yearlyCardHeading">Year 2026 total</span>
+          <span class="pill pill-stone" id="yearlyCountBadge">0 entries</span>
+        </div>
+        <div class="summary-value-md mono" id="yearlyTotalValue">₹0.00</div>
+        <p class="summary-subtext" id="yearlyAvgMeta">Monthly avg: ₹0.00 · Last 12 mo: ₹0.00</p>
+      </article>
+
+      <article class="card summary-card">
+        <div class="summary-card-head">
+          <span class="summary-label">Top category this month</span>
+          <span class="summary-dot" id="topCategoryDot" aria-hidden="true"></span>
+        </div>
+        <div class="summary-value-md" id="topCategoryName">—</div>
+        <p class="summary-subtext" id="topCategoryMeta">No expenses logged this month yet</p>
+      </article>
+
+      <article class="card summary-card">
+        <div class="summary-card-head">
+          <span class="summary-label">Daily pace &amp; filtered</span>
+          <span class="pill pill-stone" id="filteredCountBadge">0 items</span>
+        </div>
+        <div class="summary-value-md mono" id="filteredTotalValue">₹0.00</div>
+        <p class="summary-subtext" id="dailyAvgMeta">Daily avg this month: ₹0.00</p>
+      </article>
+    </section>
+
+    <!-- 1-Year Monthly History Card -->
+    <section class="card history-card" aria-label="Yearly and monthly expense history">
+      <div class="card-head history-head">
+        <div>
+          <h2 class="card-title">Yearly &amp; monthly history</h2>
+          <p class="card-subtitle">Select a month to compare its remaining budget and view its category breakdown</p>
+        </div>
+        <div class="history-controls">
+          <div class="year-stepper" role="group" aria-label="Select year">
+            <button type="button" id="prevYearBtn" class="icon-btn" title="Previous year" aria-label="Previous year">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <span id="selectedYearLabel" class="year-label mono">2026</span>
+            <button type="button" id="nextYearBtn" class="icon-btn" title="Next year" aria-label="Next year">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path d="M9 18L15 12L9 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="history-chart-wrap">
+        <div class="history-legend-row">
+          <span class="history-legend-item"><span class="hist-swatch current"></span>Current month</span>
+          <span class="history-legend-item"><span class="hist-swatch normal"></span>Past / selected months</span>
+          <span class="history-legend-item"><span class="hist-swatch over"></span>Over monthly limit</span>
+          <span class="history-legend-item" id="budgetLineLegend"><span class="hist-dash"></span>Monthly limit (<span id="historyBudgetLabel">₹35,000</span>)</span>
+        </div>
+        <div class="selected-month-budget" id="selectedMonthBudget" role="status" aria-live="polite">
+          <span id="selectedMonthBudgetLabel">Selected month remaining budget</span>
+          <strong id="selectedMonthBudgetAmount" class="mono">₹0.00</strong>
+        </div>
+        <div id="yearlyBarsGrid" class="yearly-bars-grid" role="list" aria-label="Monthly totals for the selected year"></div>
+      </div>
+    </section>
+
+    <!-- Main Workspace: Interactive Current-Month Circle Chart + Expense Ledger -->
+    <main class="workspace">
+      <!-- Left Column: Current Month Interactive Circle Chart -->
+      <section class="card chart-card" aria-label="Selected month spending breakdown">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title" id="chartTitle">Current month breakdown</h2>
+            <p class="card-subtitle">Hover a slice for ₹ details · click to filter ledger</p>
+          </div>
+        </div>
+
+        <div class="chart-stage" id="chartStage">
+          <div class="chart-svg-wrap" id="chartSvgWrap">
+            <svg
+              id="circleChartSvg"
+              viewBox="0 0 280 280"
+              class="circle-chart-svg"
+              role="img"
+              aria-labelledby="chartTitle"
+            ></svg>
+
+            <div class="chart-center-readout" id="chartCenterReadout">
+              <span class="center-caption" id="centerCaption">Month total</span>
+              <strong class="center-amount mono" id="centerAmount">₹0.00</strong>
+              <span class="center-meta" id="centerMeta">0 entries</span>
+            </div>
+          </div>
+
+          <div class="chart-empty hidden" id="chartEmptyState">
+            <div class="chart-empty-ring"></div>
+            <p id="chartEmptyCopy">No expenses recorded for this month yet.</p>
+            <button type="button" class="btn btn-sm btn-secondary" id="chartAddFirstBtn">
+              Log your first expense
+            </button>
+          </div>
+        </div>
+
+        <div class="chart-active-filter hidden" id="chartActiveFilterBar">
+          <span>Filtering by <strong id="chartActiveCategoryName"></strong></span>
+          <button type="button" id="clearChartFilterBtn" class="link-btn">Show all</button>
+        </div>
+
+        <ul class="chart-legend" id="chartLegend" aria-label="Category breakdown"></ul>
+      </section>
+
+      <!-- Right Column: Filters & Expense Ledger -->
+      <section class="card ledger-card" aria-label="Expense entries">
+        <div class="card-head ledger-head">
+          <div>
+            <h2 class="card-title">Expenses</h2>
+            <p class="card-subtitle" id="ledgerSubtitle">Daily expenses stored in your local SQLite database</p>
+          </div>
+          <div class="ledger-head-actions">
+            <input type="file" id="importCsvInput" class="hidden" accept=".csv,text/csv" aria-label="Choose expenses CSV file" />
+            <button type="button" id="importCsvBtn" class="btn btn-sm btn-ghost" title="Import a CSV file (save Excel spreadsheets as CSV first)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 15V3M12 3L7 8M12 3L17 8M4 19H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              Import expenses CSV
+            </button>
+            <button type="button" id="exportCsvBtn" class="btn btn-sm btn-ghost" title="Download visible expenses as CSV">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 3V15M12 15L7 10M12 15L17 10M4 19H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              Export CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Controls -->
+        <div class="filters-panel">
+          <div class="month-delete-row">
+            <label class="field-compact month-delete-field">
+              <span class="field-label">Month to delete</span>
+              <input type="month" id="deleteMonthInput" aria-label="Month to delete" />
+            </label>
+            <button type="button" id="deleteMonthBtn" class="btn btn-sm btn-danger-solid">
+              Delete month
+            </button>
+            <p class="month-delete-hint">Removes every expense for that month.</p>
+          </div>
+          <div class="preset-row" role="group" aria-label="Date presets">
+            <button type="button" class="preset-chip active" data-preset="current-month">This month</button>
+            <button type="button" class="preset-chip" data-preset="today">Today</button>
+            <button type="button" class="preset-chip" data-preset="last-7">Last 7 days</button>
+            <button type="button" class="preset-chip" data-preset="this-year">This year</button>
+            <button type="button" class="preset-chip" data-preset="all">All time</button>
+            <button type="button" class="preset-chip" data-preset="custom">Custom range</button>
+          </div>
+
+          <div class="filter-inputs-grid">
+            <label class="field-compact search-field">
+              <span class="sr-only">Search description</span>
+              <svg class="field-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
+                <path d="M20 20L16.65 16.65" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+              <input
+                type="search"
+                id="searchInput"
+                placeholder="Search description... (press /)"
+                autocomplete="off"
+              />
+            </label>
+
+            <label class="field-compact">
+              <span class="field-label">Category</span>
+              <select id="categoryFilter">
+                <option value="">All categories</option>
+              </select>
+            </label>
+
+            <label class="field-compact">
+              <span class="field-label">Mode</span>
+              <select id="paymentFilter">
+                <option value="">All modes</option>
+              </select>
+            </label>
+
+            <label class="field-compact">
+              <span class="field-label">From</span>
+              <input type="date" id="startDateFilter" />
+            </label>
+
+            <label class="field-compact">
+              <span class="field-label">To</span>
+              <input type="date" id="endDateFilter" />
+            </label>
+
+            <label class="field-compact">
+              <span class="field-label">Sort</span>
+              <select id="sortSelect">
+                <option value="date_desc">Newest first</option>
+                <option value="date_asc">Oldest first</option>
+                <option value="amount_desc">Highest ₹</option>
+                <option value="amount_asc">Lowest ₹</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="filter-footer-bar">
+            <span id="filterResultSummary" class="filter-result-summary">0 expenses</span>
+            <button type="button" id="resetFiltersBtn" class="link-btn hidden">Reset filters</button>
+          </div>
+        </div>
+
+        <!-- Expense List -->
+        <div class="ledger-list-wrap">
+          <ul class="expense-list" id="expenseList"></ul>
+
+          <div class="ledger-empty hidden" id="ledgerEmptyState">
+            <p class="ledger-empty-title" id="ledgerEmptyTitle">No matching expenses</p>
+            <p class="ledger-empty-copy" id="ledgerEmptyCopy">
+              Try adjusting your category or date filters, or add a new expense.
+            </p>
+            <div class="ledger-empty-actions">
+              <button type="button" id="emptyResetBtn" class="btn btn-sm btn-secondary">Clear filters</button>
+              <button type="button" id="emptyAddBtn" class="btn btn-sm btn-primary">Add expense</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Interactive Chart Tooltip -->
+  <div id="chartTooltip" class="chart-tooltip hidden" role="status" aria-live="polite"></div>
+
+  <!-- Add / Edit Expense Modal -->
+  <div id="expenseModalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="modalTitle" class="modal-title">Log expense</h2>
+          <p class="modal-subtitle">Quick daily entry in Indian Rupees (₹)</p>
+        </div>
+        <button type="button" id="closeModalBtn" class="icon-btn" aria-label="Close dialog">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="expenseForm" class="expense-form" novalidate>
+        <input type="hidden" id="expenseIdInput" />
+
+        <div id="quickTemplatesWrap" class="quick-templates-wrap">
+          <span class="form-label">Quick daily fill</span>
+          <div class="quick-templates" id="quickTemplates">
+            <button type="button" class="quick-chip" data-amount="40" data-cat="Dining & Coffee" data-desc="Chai & snacks">Chai ₹40</button>
+            <button type="button" class="quick-chip" data-amount="60" data-cat="Transport" data-desc="Auto / metro ride">Metro ₹60</button>
+            <button type="button" class="quick-chip" data-amount="180" data-cat="Dining & Coffee" data-desc="Lunch meal">Lunch ₹180</button>
+            <button type="button" class="quick-chip" data-amount="450" data-cat="Groceries" data-desc="Daily groceries & milk">Groceries ₹450</button>
+            <button type="button" class="quick-chip" data-amount="500" data-cat="Transport" data-desc="Petrol / fuel refill">Fuel ₹500</button>
+          </div>
+        </div>
+
+        <div class="form-row-two">
+          <label class="form-field">
+            <span class="form-label">Amount (₹)</span>
+            <div class="amount-input-wrap">
+              <span class="amount-prefix">₹</span>
+              <input
+                type="number"
+                id="amountInput"
+                step="0.01"
+                min="0.01"
+                placeholder="0.00"
+                required
+              />
+            </div>
+          </label>
+
+          <label class="form-field">
+            <span class="form-label">Date</span>
+            <input type="date" id="dateInput" required />
+          </label>
+        </div>
+
+        <div class="form-field">
+          <span class="form-label">Category</span>
+          <div class="category-picker" id="categoryPicker" role="radiogroup" aria-label="Expense category"></div>
+          <input type="hidden" id="categoryInput" required />
+        </div>
+
+        <div class="form-field">
+          <span class="form-label">Payment mode</span>
+          <div class="payment-picker" id="paymentPicker" role="radiogroup" aria-label="Payment method"></div>
+          <input type="hidden" id="paymentInput" value="UPI" />
+        </div>
+
+        <label class="form-field">
+          <span class="form-label">Description</span>
+          <input
+            type="text"
+            id="descriptionInput"
+            maxlength="160"
+            placeholder="e.g. Vegetables from market, metro pass, electricity bill..."
+            required
+          />
+        </label>
+
+        <p id="formErrorText" class="form-error hidden" role="alert"></p>
+
+        <div class="modal-actions">
+          <button type="button" id="cancelModalBtn" class="btn btn-ghost">Cancel</button>
+          <button type="submit" id="saveExpenseBtn" class="btn btn-primary">Save expense</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

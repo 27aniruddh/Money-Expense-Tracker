@@ -1,0 +1,20 @@
+{
+  "name": "money-tracker",
+  "version": "1.1.0",
+  "description": "Money Tracker — Personal rupee (₹) expense manager with SQLite persistence, 1-year monthly history, and interactive circle chart.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/api.test.js"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "pdfjs-dist": "^5.4.296"
+  },
+  "overrides": {
+    "uuid": "^11.1.1"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}
